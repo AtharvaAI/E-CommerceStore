@@ -31,7 +31,9 @@ router.get('/', async (req, res) => {
     }
     if (featured !== undefined) filter.featured = featured === 'true';
     if (search) {
-      filter.$text = { $search: search };
+      // Partial, case-insensitive match (the $text index only matches whole stemmed words)
+      const rx = new RegExp(String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ name: rx }, { description: rx }, { brand: rx }, { tags: rx }];
     }
 
     // Build sort object
